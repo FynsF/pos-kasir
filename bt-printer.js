@@ -1,6 +1,6 @@
 /* ==========================================================================
    BT-PRINTER.JS — FYNCOFFEE POS V11
-   Cetak struk langsung ke printer thermal Bluetooth (ESC/POS), 58 mm & 80 mm.
+   Cetak struk langsung ke printer thermal Bluetooth (ESC/POS), 56 mm, 58 mm & 80 mm.
 
    Jalur cetak (urutan otomatis: Bluetooth BLE -> cetak browser):
      1. ble     Web Bluetooth (Chrome/Edge di Android, Windows, macOS, ChromeOS; wajib HTTPS)
@@ -40,12 +40,15 @@
     else if (typeof console !== "undefined") console.log("[PRINTER]", msg);
   }
 
+  // lebar kertas yang didukung: 56, 58, 80 (mm)
+  const normWidth = (w) => ([56, 58, 80].includes(Number(w)) ? Number(w) : 58);
+
   function loadCfg() {
     try {
       const raw = root.localStorage && root.localStorage.getItem(CFG_KEY);
       const c = raw ? JSON.parse(raw) : {};
       const cfg = Object.assign({}, DEFAULTS, c);
-      cfg.width = Number(cfg.width) === 80 ? 80 : 58;
+      cfg.width = normWidth(cfg.width);
       cfg.copies = Math.min(3, Math.max(1, parseInt(cfg.copies, 10) || 1));
       cfg.feed = Math.min(10, Math.max(0, parseInt(cfg.feed, 10) || 0));
       return cfg;
@@ -174,7 +177,7 @@
    */
   function buildReceipt(data, opt) {
     opt = opt || {};
-    const width = Number(opt.width) === 80 ? 80 : 58;
+    const width = normWidth(opt.width);
     const cols = width === 80 ? 48 : 32;
     const st = opt.store || toko();
     const P = [];
@@ -507,8 +510,14 @@
      TRANSPORT: BROWSER (dialog cetak)
      ====================================================================== */
   const bawaan = { cetakStruk: null };
+  function setLebarHalaman(mm) {
+    let st = document.getElementById("fynPageStyle");
+    if (!st) { st = document.createElement("style"); st.id = "fynPageStyle"; document.head.appendChild(st); }
+    st.textContent = "@page{size:" + mm + "mm auto;margin:0}@media print{.r-paper{width:" + mm + "mm !important}}";
+  }
   function printBrowser(data) {
     if (typeof bawaan.cetakStruk !== "function") throw new Error("Cetak browser tidak tersedia.");
+    if (HAS_DOM) setLebarHalaman(loadCfg().width);
     bawaan.cetakStruk(data);
   }
 
@@ -734,7 +743,7 @@
       const g = (id) => $(id);
       saveCfg({
         method: g("printerMethod").value,
-        width: Number(g("printerWidth").value) === 80 ? 80 : 58,
+        width: normWidth(g("printerWidth").value),
         copies: parseInt(g("printerCopies").value, 10) || 1,
         autoPrint: g("printerAuto").checked,
         cut: g("printerCut").checked,
