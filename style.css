@@ -525,3 +525,134 @@ kbd { font: 600 10px/1 var(--font); padding: 3px 6px; border-radius: 6px; border
   .r-paper { width: 58mm; max-width: none; margin: 0; padding: 3mm; box-shadow: none; border-radius: 0; background: #fff; font-size: 11px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+
+/* ==========================================================================
+   V11 — PWA, PRINTER BLUETOOTH, OFFLINE, RESPONSIF PENUH
+   Memakai token yang sama (lihat DESIGN.md); tidak ada warna/ukuran baru.
+   ========================================================================== */
+
+/* ---------- Kartu notifikasi pasang / update ---------- */
+.pwa-card {
+  position: fixed; z-index: 300; right: 16px;
+  top: calc(var(--safe-top) + var(--topbar-h) + 12px);
+  width: min(400px, calc(100vw - 32px));
+  display: flex; gap: 14px; align-items: flex-start; padding: 16px;
+  border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
+  opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.pwa-card.show { opacity: 1; transform: none; pointer-events: auto; }
+.pwa-card-icon { flex: none; width: 46px; height: 46px; border-radius: 12px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+.pwa-card-icon img { display: block; width: 100%; height: 100%; }
+.pwa-card-body { min-width: 0; flex: 1; }
+.pwa-card-body strong { display: block; font-size: 15px; color: var(--text); }
+.pwa-card-body p { margin: 4px 0 12px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.pwa-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Tombol printer di topbar ---------- */
+.printer-btn { position: relative; }
+.printer-dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); border: 2px solid var(--surface); }
+.printer-dot.on { background: var(--success); }
+#btnInstall[hidden] { display: none; }
+
+/* ---------- Modal printer ---------- */
+.printer-box { max-width: 520px; }
+.printer-status { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-weight: 600; }
+.printer-status.on { color: var(--success); background: var(--success-soft); border-color: transparent; }
+.printer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.printer-actions .btn-primary { flex: 1 1 160px; }
+.printer-form { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr; gap: 10px; }
+.printer-checks { display: grid; gap: 4px; margin-top: 12px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; cursor: pointer; font-size: 14px; color: var(--text); }
+.check input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); cursor: pointer; }
+.printer-help { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.55; color: var(--text-3); }
+.printer-help p + p { margin-top: 6px; }
+@media (max-width: 560px) { .printer-form { grid-template-columns: 1fr 1fr; } .printer-form .h-field:first-child { grid-column: 1 / -1; } }
+
+/* ---------- Indikator offline / antrean ---------- */
+.offline-bar {
+  position: fixed; z-index: 250; left: 50%; bottom: calc(14px + var(--safe-bottom));
+  transform: translate(-50%, 140%); max-width: calc(100vw - 28px);
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px;
+  border-radius: 99px; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+  font-size: 13px; font-weight: 600; color: var(--text); transition: transform 0.3s var(--ease);
+}
+.offline-bar.show { transform: translate(-50%, 0); }
+.offline-bar-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--warning); }
+.offline-bar[data-state="error"] .offline-bar-dot { background: var(--danger); }
+.offline-bar[data-state="sync"] .offline-bar-dot { background: var(--info); animation: pulse 1s infinite; }
+.offline-bar-text { min-width: 0; }
+.offline-bar-btn { flex: none; min-height: 32px; padding: 0 12px; border-radius: 99px; border: 0; cursor: pointer; font-weight: 700; font-size: 12.5px; background: var(--accent); color: var(--on-accent); }
+@media (max-width: 900px) { .offline-bar { bottom: calc(82px + var(--safe-bottom)); } }
+
+/* ---------- Responsif: ikuti ukuran layar apa pun ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none; }
+img, svg, video { max-width: 100%; }
+button, [role="button"], .view-tab, .order-type-btn, .chip, .payment-btn { touch-action: manipulation; }
+
+/* layar sangat besar (TV / monitor 2K-4K): skala naik agar tidak terlihat kecil */
+@media (min-width: 1600px) {
+  :root { --cart-w: 460px; }
+  body { font-size: 15px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+}
+@media (min-width: 2200px) {
+  html { font-size: 18px; }
+  :root { --cart-w: 560px; --topbar-h: 76px; }
+  body { font-size: 17px; }
+}
+
+/* tablet portrait: keranjang jadi panel samping geser, bukan lembar bawah penuh */
+@media (min-width: 601px) and (max-width: 900px) {
+  .cart-section { left: auto; right: 0; top: 0; bottom: 0; width: min(440px, 92vw); height: 100dvh; max-height: none; border-radius: 24px 0 0 24px; transform: translateX(105%); }
+  .cart-section.mobile-open { transform: none; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .mobile-cart-button { left: auto; width: min(360px, calc(100vw - 28px)); }
+}
+
+/* ponsel kecil */
+@media (max-width: 380px) {
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+  .brand-title { font-size: 15px; }
+  .topbar { gap: 6px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .modal-box, .drawer-box { padding: 16px; }
+}
+
+/* HP / tablet kecil posisi LANDSCAPE (tinggi layar pendek) */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --topbar-h: 52px; }
+  .app { grid-template-columns: minmax(0, 1fr) min(340px, 42vw); }
+  .cart-section { position: static; transform: none; height: auto; max-height: none; border-radius: 0; box-shadow: none; border-width: 0 0 0 1px; }
+  .backdrop, .mobile-cart-button, .cart-close { display: none !important; }
+  .product-grid { padding-bottom: 12px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .modal-box, .drawer-box { max-height: 100dvh; border-radius: var(--radius-lg); }
+  .modal, .drawer { align-items: center; padding: 8px; }
+  .pwa-card { top: calc(var(--safe-top) + var(--topbar-h) + 6px); }
+  .offline-bar { bottom: calc(8px + var(--safe-bottom)); }
+}
+
+/* iOS: input < 16px memicu zoom otomatis */
+@media (max-width: 900px) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* area aman layar berponi / PWA layar penuh */
+.topbar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+@media (display-mode: standalone) {
+  body { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+}
+
+/* sasaran sentuh minimal 44px di layar sentuh */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .btn, .chip { min-height: 44px; }
+}
+
+/* topbar padat di ponsel: sembunyikan teks merek, rapatkan tombol */
+@media (max-width: 480px) {
+  .brand-info { display: none; }
+  .topbar-right { gap: 4px; }
+}

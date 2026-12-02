@@ -240,6 +240,13 @@
   }
   window.riwayatSimpan = riwayatSimpan;
 
+  // Hapus satu transaksi dari riwayat lokal (dipakai sinkronisasi offline)
+  window.riwayatHapus = function (invoice) {
+    tulisLokal(bacaLokal().filter((r) => r.invoice !== invoice));
+    state.all = state.all.filter((r) => r.invoice !== invoice);
+    if (document.body.dataset.view === "riwayat") render();
+  };
+
   // Gabungkan rekaman baru ke state (kunci: invoice)
   function gabungkan(daftarBaru) {
     const peta = new Map(state.all.map((r) => [r.invoice, r]));

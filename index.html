@@ -14,8 +14,9 @@
     <meta name="format-detection" content="telephone=no" />
     <title>FYNCOFFEE POS</title>
 
-    <link rel="icon" type="image/png" href="Logo no background.png" />
-    <link rel="apple-touch-icon" href="Logo no background.png" />
+    <link rel="icon" type="image/png" href="icons/icon-96.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,6 +79,8 @@
         <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
         <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
         <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+        <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+        <symbol id="i-install" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 12l3 3 3-3M10 19h4"/></symbol>
         <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/></symbol>
       </defs>
     </svg>
@@ -106,6 +109,12 @@
       <div class="topbar-right">
         <div class="clock" id="clock" aria-label="Waktu">00:00:00</div>
 
+        <button type="button" class="icon-btn" id="btnInstall" title="Pasang aplikasi" aria-label="Pasang aplikasi" hidden>
+          <svg class="i"><use href="#i-install" /></svg>
+        </button>
+        <button type="button" class="icon-btn printer-btn" id="btnPrinter" title="Printer struk" aria-label="Pengaturan printer struk">
+          <svg class="i"><use href="#i-printer" /></svg><span class="printer-dot" id="printerDot" aria-hidden="true"></span>
+        </button>
         <button type="button" class="icon-btn" id="btnTheme" title="Ganti tema terang/gelap" aria-label="Ganti tema">
           <svg class="i i-sun"><use href="#i-sun" /></svg>
           <svg class="i i-moon"><use href="#i-moon" /></svg>
@@ -359,6 +368,55 @@
       </div>
     </div>
 
+    <!-- ============ PRINTER MODAL ============ -->
+    <div class="modal" id="printerModal" role="dialog" aria-modal="true" aria-labelledby="printerModalTitle">
+      <div class="modal-box printer-box">
+        <div class="modal-header">
+          <h2 id="printerModalTitle">Printer Struk</h2>
+          <button type="button" class="icon-btn" id="printerClose" aria-label="Tutup"><svg class="i"><use href="#i-x" /></svg></button>
+        </div>
+
+        <div class="printer-status" id="printerStatus">
+          <svg class="i"><use href="#i-bluetooth" /></svg>
+          <span id="printerStatusText">Belum ada printer</span>
+        </div>
+
+        <div class="printer-actions">
+          <button type="button" class="btn btn-primary" id="printerConnectBtn"><svg class="i"><use href="#i-bluetooth" /></svg>Hubungkan</button>
+          <button type="button" class="btn btn-ghost" id="printerTestBtn"><svg class="i"><use href="#i-printer" /></svg>Cetak tes</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="printerDisconnectBtn">Putuskan</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="printerForgetBtn">Lupakan</button>
+        </div>
+
+        <div class="printer-form">
+          <label class="h-field"><span>Metode cetak</span>
+            <select id="printerMethod">
+              <option value="auto">Otomatis (Bluetooth → browser)</option>
+              <option value="ble">Bluetooth BLE</option>
+              <option value="rawbt">RawBT (Android, BT klasik)</option>
+              <option value="serial">USB / Serial</option>
+              <option value="browser">Dialog cetak browser</option>
+            </select>
+          </label>
+          <label class="h-field"><span>Lebar kertas</span>
+            <select id="printerWidth"><option value="58">58 mm</option><option value="80">80 mm</option></select>
+          </label>
+          <label class="h-field"><span>Salinan</span>
+            <select id="printerCopies"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+        </div>
+
+        <div class="printer-checks">
+          <label class="check"><input type="checkbox" id="printerAuto" /><span>Cetak otomatis setelah pembayaran</span></label>
+          <label class="check"><input type="checkbox" id="printerLogo" /><span>Cetak logo</span></label>
+          <label class="check"><input type="checkbox" id="printerCut" /><span>Potong kertas (printer ber-cutter)</span></label>
+          <label class="check"><input type="checkbox" id="printerDrawer" /><span>Buka laci kas</span></label>
+        </div>
+
+        <div class="printer-help" id="printerHelp"></div>
+      </div>
+    </div>
+
     <div id="receiptContainer" class="receipt-container" aria-hidden="true"></div>
     <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
@@ -378,5 +436,8 @@
     <script src="ui.js"></script>
     <script src="script.js" defer></script>
     <script src="history.js" defer></script>
+    <script src="offline.js" defer></script>
+    <script src="bt-printer.js" defer></script>
+    <script src="pwa.js" defer></script>
   </body>
 </html>

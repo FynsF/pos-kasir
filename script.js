@@ -1,6 +1,6 @@
 // ============================================================
 // FYNCOFFEE POS KASIR
-// SCRIPT.JS V10 — SINKRON DENGAN BACKEND APPS SCRIPT V4
+// SCRIPT.JS V10 (+V11: lihat offline.js, bt-printer.js, pwa.js) — SINKRON DENGAN BACKEND APPS SCRIPT V4
 // (V10: tema terang/gelap, riwayat transaksi, filter tanggal — lihat ui.js & history.js)
 // FRONTEND <-> GOOGLE APPS SCRIPT <-> GOOGLE SPREADSHEET (EXCEL)
 //
