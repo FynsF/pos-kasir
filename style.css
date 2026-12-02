@@ -575,9 +575,10 @@ kbd { font: 600 10px/1 var(--font); padding: 3px 6px; border-radius: 6px; border
   transform: translate(-50%, 140%); max-width: calc(100vw - 28px);
   display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px;
   border-radius: 99px; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
-  font-size: 13px; font-weight: 600; color: var(--text); transition: transform 0.3s var(--ease);
+  font-size: 13px; font-weight: 600; color: var(--text); transition: transform 0.3s var(--ease), opacity 0.2s;
+  opacity: 0; visibility: hidden; pointer-events: none;
 }
-.offline-bar.show { transform: translate(-50%, 0); }
+.offline-bar.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
 .offline-bar-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--warning); }
 .offline-bar[data-state="error"] .offline-bar-dot { background: var(--danger); }
 .offline-bar[data-state="sync"] .offline-bar-dot { background: var(--info); animation: pulse 1s infinite; }
@@ -655,4 +656,17 @@ button, [role="button"], .view-tab, .order-type-btn, .chip, .payment-btn { touch
 @media (max-width: 480px) {
   .brand-info { display: none; }
   .topbar-right { gap: 4px; }
+}
+
+
+/* ---------- Perbaikan kartu produk (jangan kepotong) ---------- */
+.product-grid { grid-auto-rows: max-content; }
+.product-card { height: auto; min-height: 136px; flex-shrink: 0; }
+.product-foot { margin-top: auto; }
+@media (max-width: 560px) {
+  .product-grid { gap: 10px; }
+  .product-card { padding: 13px; gap: 8px; min-height: 150px; }
+  .product-name { font-size: 14px; }
+  .product-price { font-size: 16px; }
+  .product-add { width: 30px; height: 30px; flex: none; }
 }
