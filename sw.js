@@ -4,7 +4,7 @@
    - Panggilan ke Google Apps Script TIDAK pernah disentuh (selalu langsung ke jaringan).
    - Naikkan VERSION setiap kali file aplikasi diubah agar perangkat memperbarui cache.
    ========================================================================== */
-const VERSION = "v11.0.2";
+const VERSION = "v11.0.3";
 const CACHE_APP = "fyn-app-" + VERSION;
 const CACHE_RUNTIME = "fyn-runtime-v1"; // font Google & aset lain; tidak dihapus saat update
 

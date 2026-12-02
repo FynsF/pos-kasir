@@ -44,7 +44,15 @@
       '<div class="pwa-card-icon"><img src="icons/icon-96.png" alt="" width="44" height="44" /></div>' +
       '<div class="pwa-card-body"><strong></strong><p></p><div class="pwa-card-actions"></div></div>';
     el.querySelector("strong").textContent = judul;
-    el.querySelector("p").textContent = isi;
+    const para = el.querySelector("p");
+    if (Array.isArray(isi)) {
+      const ul = document.createElement("ul");
+      ul.className = "pwa-card-list";
+      isi.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      para.replaceWith(ul);
+    } else {
+      para.textContent = isi;
+    }
     const wadah = el.querySelector(".pwa-card-actions");
     aksi.forEach((a) => {
       const b = document.createElement("button");
@@ -82,7 +90,62 @@
       tampilkanTombolTopbar();
       return;
     }
-    tampilkanPanduan();
+    if (isIOS) tampilkanPanduan();
+    else tampilkanDiagnosa();
+  }
+
+  /* ---------- Diagnosa: kenapa belum bisa dipasang ---------- */
+  async function diagnosa() {
+    const out = [];
+    const ok = (b, t) => out.push((b ? "\u2713 " : "\u2717 ") + t);
+
+    const aman = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    ok(aman, aman ? "Alamat aman (HTTPS)" : "Alamat BUKAN HTTPS. Wajib HTTPS (mis. GitHub Pages)");
+
+    const webview = /; wv\)|FBAN|FBAV|Instagram|\bLine\//i.test(ua);
+    ok(!webview, webview ? "Dibuka di dalam aplikasi lain (WhatsApp/Instagram dll). Buka lewat Chrome" : "Dibuka di browser biasa");
+
+    let reg = null;
+    try { reg = await navigator.serviceWorker.getRegistration(); } catch (e) { /* abaikan */ }
+    ok(!!(reg && (reg.active || reg.installing || reg.waiting)), reg ? "Service worker aktif" : "Service worker BELUM terdaftar. Pastikan sw.js ada di folder yang sama dengan index.html");
+
+    try {
+      const link = document.querySelector('link[rel="manifest"]');
+      if (!link) throw new Error("tidak ada link manifest");
+      const r = await fetch(link.href, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const m = await r.json();
+      ok(true, "Manifest terbaca");
+      const base = new URL(link.href, location.href);
+      for (const n of [192, 512]) {
+        const ic = (m.icons || []).find((i) => String(i.sizes || "").split(" ").includes(n + "x" + n));
+        if (!ic) { ok(false, "Ikon " + n + "px tidak ada di manifest"); continue; }
+        try {
+          const ri = await fetch(new URL(ic.src, base), { cache: "no-store" });
+          ok(ri.ok, ri.ok ? "Ikon " + n + "px terbaca" : "Ikon " + n + "px TIDAK ditemukan (" + ic.src + "). Upload folder icons");
+        } catch (e) { ok(false, "Ikon " + n + "px gagal dimuat (" + ic.src + ")"); }
+      }
+    } catch (e) {
+      ok(false, "Manifest tidak terbaca (" + (e.message || e) + "). Upload manifest.webmanifest");
+    }
+
+    if (isStandalone()) out.push("\u2713 Sudah berjalan sebagai aplikasi terpasang");
+    else ok(!!deferredPrompt, deferredPrompt ? "Browser siap memasang. Tekan Pasang" : "Browser belum menawarkan pemasangan (normal jika sudah pernah dipasang / bukan Chrome)");
+    return out;
+  }
+
+  async function tampilkanDiagnosa() {
+    buatKartu({ judul: "Memeriksa pemasangan…", isi: "Sebentar…", aksi: [] });
+    const hasil = await diagnosa();
+    hasil.push("Manual: menu \u22ee di Chrome \u2192 \u201cInstal aplikasi\u201d atau \u201cTambahkan ke layar utama\u201d. Jika sudah pernah dipasang, cari ikon FYN POS di layar utama / laci aplikasi.");
+    buatKartu({
+      judul: "Cek pemasangan aplikasi",
+      isi: hasil,
+      aksi: [
+        deferredPrompt ? { label: "Pasang", primer: true, onClick: pasang } : { label: "Cek ulang", primer: true, onClick: tampilkanDiagnosa },
+        { label: "Tutup", primer: false, onClick: hapusKartu },
+      ],
+    });
   }
 
   function tampilkanPanduan() {
@@ -214,6 +277,10 @@
     mintaPenyimpananPermanen();
     bukaViewDariUrl();
 
+    // Jika browser tidak memicu prompt dalam 5 dtk -> tetap tawarkan (membuka pengecekan)
+    if (!isIOS) setTimeout(() => { if (!deferredPrompt && !isStandalone()) tawarkanPasang(); }, 5000);
+    try { if (new URLSearchParams(location.search).get("cek") === "1") setTimeout(tampilkanDiagnosa, 1200); } catch (e) {}
+
     // iOS tidak punya beforeinstallprompt -> tawarkan manual
     if (isIOS && !isStandalone()) setTimeout(tawarkanPasang, 2500);
 
@@ -221,7 +288,7 @@
       window.matchMedia("(display-mode: standalone)").addEventListener("change", tampilkanTombolTopbar);
   }
 
-  window.FynPWA = { pasang, tawarkanPasang, isStandalone };
+  window.FynPWA = { pasang, tawarkanPasang, isStandalone, diagnosa };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
